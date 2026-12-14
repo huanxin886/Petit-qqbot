@@ -161,10 +161,7 @@ class MysAccountHandler:
 
     async def handle(self, client: HostClient, params: EventDispatchParams) -> DispatchOutcome:
         # 群聊内完全静默忽略 `/米游社`（含别名及全部子命令），禁止群内登录且不发送任何回复
-        if (
-            params.envelope.source_target is not None
-            and params.envelope.source_target.kind == "group"
-        ):
+        if sh.is_group_envelope(params.envelope):
             return DispatchOutcome.ignored()
 
         openid = params.envelope.actor_openid or ""

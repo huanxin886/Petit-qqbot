@@ -267,7 +267,11 @@ async def test_daily_note_success_expired_and_permission_denied(tmp_path: Path) 
     host = FakeHostClient(tmp_path)
 
     assert app._command_map["/便签"] is app._command_map["/便笺"]
-    await app._command_map["/便笺"].handler(host, make_dispatch("/便笺"))
+    # 群聊未绑定静默忽略，不发账号引导/未绑定卡片；私聊正常返回未绑定引导卡
+    out_grp_unbound = await app._command_map["/便笺"].handler(host, make_dispatch("/便笺"))
+    assert out_grp_unbound == DispatchOutcome.ignored()
+    assert host.cards == []
+    await app._command_map["/便笺"].handler(host, make_dispatch("/便笺", kind="c2c"))
     assert host.cards[-1].badge == "未绑定"
 
     host.kv["user_cookie:user-openid-1"] = {
@@ -278,12 +282,23 @@ async def test_daily_note_success_expired_and_permission_denied(tmp_path: Path) 
     }
 
     await app._command_map["/便签"].handler(host, make_dispatch("/便签"))
-    note_txt = host.cards[-1].render_plain_text()
+    note_card_grp = host.cards[-1]
+    note_txt = note_card_grp.render_plain_text()
     assert "露卡树 Lv.14" in note_txt and "2小时0分后刷新" in note_txt and "今日已签到" in note_txt
     assert "小麦 24(203%)" in note_txt and "355/2283" in note_txt
+    grp_note_cmds = [b.data for row in note_card_grp.actions for b in row]
+    assert "/米游社 签到" not in grp_note_cmds
+
+    await app._command_map["/便签"].handler(host, make_dispatch("/便签", kind="c2c"))
+    c2c_note_cmds = [b.data for row in host.cards[-1].actions for b in row]
+    assert "/米游社 签到" in c2c_note_cmds
 
     mode["state"] = "expired"
-    await app._command_map["/便笺"].handler(host, make_dispatch("/便笺"))
+    cards_before_exp = len(host.cards)
+    out_grp_exp = await app._command_map["/便笺"].handler(host, make_dispatch("/便笺"))
+    assert out_grp_exp == DispatchOutcome.ignored()
+    assert len(host.cards) == cards_before_exp
+    await app._command_map["/便笺"].handler(host, make_dispatch("/便笺", kind="c2c"))
     assert host.cards[-1].badge == "需重新登录"
 
     mode["state"] = "denied"
@@ -364,7 +379,11 @@ async def test_market_and_profile_dual_auth(
     app = build_app(mys_client=mock_mys_client(_handler), crypto_box=box)
     host = FakeHostClient(tmp_path)
 
-    await app._command_map["/市集"].handler(host, make_dispatch("/市集"))
+    # 群聊未绑定静默忽略，私聊返回未绑定引导卡
+    out_mkt_grp = await app._command_map["/市集"].handler(host, make_dispatch("/市集"))
+    assert out_mkt_grp == DispatchOutcome.ignored()
+    assert host.cards == []
+    await app._command_map["/市集"].handler(host, make_dispatch("/市集", kind="c2c"))
     assert host.cards[-1].badge == "未绑定"
 
     monkeypatch.setenv("PETIT_MYS_SERVICE_COOKIE", "ltuid_v2=10001; ltoken_v2=svc_tok")
@@ -385,6 +404,12 @@ async def test_market_and_profile_dual_auth(
     assert "![朝露的星球名片 #1520px #" in prof_md
     assert "\n***\n> ✦ **朝露 · 晨曦星 · 塔法星系**\n> `露卡树 Lv.20`  `万象收藏 15.5%`" in prof_md
     assert prof_kb is not None and len(prof_kb["content"]["rows"]) == 2
+    assert "/米游社" not in json.dumps(prof_kb, ensure_ascii=False)
+
+    # 私聊名片卡片保留米游社菜单按钮
+    await app._command_map["/名片"].handler(host, make_dispatch("/名片", "10086001", kind="c2c"))
+    _, prof_kb_c2c = host.raw_markdowns[-1]
+    assert "/米游社" in json.dumps(prof_kb_c2c, ensure_ascii=False)
 
     # 公网媒体签名不可用时，优雅回退至富媒体直传 reply_media
     host.public_url_base = None
@@ -631,9 +656,14 @@ async def test_profile_uid_reuses_local_account_and_redacts_secrets(
     app = build_app(mys_client=mock_mys_client(_handler), crypto_box=box)
     host = FakeHostClient(tmp_path)
 
-    # 1. 本地无任何已登录账号、无服务账号 -> 带 UID 也返回未绑定
-    await app._command_map["/名片"].handler(
+    # 1. 本地无任何已登录账号、无服务账号 -> 群聊静默不发未绑定卡，私聊返回未绑定引导卡
+    out_grp_none = await app._command_map["/名片"].handler(
         host, make_dispatch("/名片", "101579547", openid="guest-openid-1")
+    )
+    assert out_grp_none == DispatchOutcome.ignored()
+    assert host.cards == []
+    await app._command_map["/名片"].handler(
+        host, make_dispatch("/名片", "101579547", kind="c2c", openid="guest-openid-1")
     )
     assert host.cards[-1].badge == "未绑定"
     assert api_calls == []
@@ -686,19 +716,33 @@ async def test_profile_uid_reuses_local_account_and_redacts_secrets(
     for secret in ("donor-openid-999", "99887766", "88001122", "secret_donor_tok_xyz", "借号房主"):
         assert secret not in exposed
 
-    # 4. 无参 /名片、无参 /友邻 与私密指令即使有本地其他账号及服务账号，本人未绑定仍严格提示未绑定
+    # 4. 无参 /名片、无参 /友邻 与私密指令即使有本地其他账号及服务账号，本人未绑定也绝不借号：
+    #    群聊静默不发未绑定/账号引导卡片，私聊仍正常提示未绑定
     monkeypatch.setenv("PETIT_MYS_SERVICE_COOKIE", "ltuid_v2=10001; ltoken_v2=svc_tok_unused")
     prev_calls = len(api_calls)
-    for cmd, raw_txt, kind in (
-        ("/名片", "/名片", "group"),
-        ("/名片", "/友邻", "group"),
-        ("/便笺", "/便笺", "group"),
-        ("/米游社", "/米游社 状态", "c2c"),
-        ("/米游社", "/米游社 签到", "c2c"),
+    cards_before_grp_silence = len(host.cards)
+    for cmd, raw_txt in (
+        ("/名片", "/名片"),
+        ("/名片", "/友邻"),
+        ("/便笺", "/便笺"),
+    ):
+        out = await app._command_map[cmd].handler(
+            host,
+            make_dispatch(cmd, "", kind="group", openid="guest-openid-1", raw_text=raw_txt),
+        )
+        assert out == DispatchOutcome.ignored()
+    assert len(host.cards) == cards_before_grp_silence
+
+    for cmd, raw_txt in (
+        ("/名片", "/名片"),
+        ("/名片", "/友邻"),
+        ("/便笺", "/便笺"),
+        ("/米游社", "/米游社 状态"),
+        ("/米游社", "/米游社 签到"),
     ):
         args = raw_txt.split(maxsplit=1)[1] if " " in raw_txt else ""
         await app._command_map[cmd].handler(
-            host, make_dispatch(cmd, args, kind=kind, openid="guest-openid-1", raw_text=raw_txt)
+            host, make_dispatch(cmd, args, kind="c2c", openid="guest-openid-1", raw_text=raw_txt)
         )
         assert host.cards[-1].badge == "未绑定"
     assert len(api_calls) == prev_calls
@@ -785,12 +829,21 @@ async def test_profile_uid_failover_across_expired_and_captcha_accounts(
     assert tried_tokens == ["svc_expired_tok"]
     assert host.cards[-1].badge == "未公开"
 
-    # 本人未绑定且全部候选均登录失效 -> 退回「未绑定」引导卡（不暴露他人账号失效或解绑按钮）
+    # 本人未绑定且全部候选均登录失效 -> 群聊静默不发卡片，私聊退回「未绑定」引导卡（不暴露解绑按钮）
     tried_tokens.clear()
     for tok in list(behavior):
         behavior[tok] = (200, {"retcode": 10001, "message": "login expired"})
-    await app._command_map["/名片"].handler(
+    cards_before_all_exp = len(host.cards)
+    out_all_exp_grp = await app._command_map["/名片"].handler(
         host, make_dispatch("/名片", "101579547", openid="guest-failover")
+    )
+    assert out_all_exp_grp == DispatchOutcome.ignored()
+    assert len(tried_tokens) == 4
+    assert len(host.cards) == cards_before_all_exp
+
+    tried_tokens.clear()
+    await app._command_map["/名片"].handler(
+        host, make_dispatch("/名片", "101579547", kind="c2c", openid="guest-failover")
     )
     assert len(tried_tokens) == 4
     assert host.cards[-1].badge == "未绑定"
@@ -854,7 +907,14 @@ async def test_profile_uid_legacy_kv_discovery_and_index_fallback(
     assert host.kv[KV_USER_COOKIE_INDEX_KEY] == []
     assert "user_cookie:legacy-owner-1" not in host.kv
 
-    await app._command_map["/名片"].handler(
+    cards_before_unavail = len(host.cards)
+    out_unavail_grp = await app._command_map["/名片"].handler(
         host, make_dispatch("/名片", "101579547", openid="guest-legacy")
+    )
+    assert out_unavail_grp == DispatchOutcome.ignored()
+    assert len(host.cards) == cards_before_unavail
+
+    await app._command_map["/名片"].handler(
+        host, make_dispatch("/名片", "101579547", kind="c2c", openid="guest-legacy")
     )
     assert host.cards[-1].badge == "未绑定"

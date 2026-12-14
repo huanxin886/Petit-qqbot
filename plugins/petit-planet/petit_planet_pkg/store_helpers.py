@@ -15,6 +15,7 @@ from hx_qqbot_sdk import (
     CardButton,
     CardImage,
     CardSpec,
+    DispatchOutcome,
     ErrorHandler,
     EventEnvelope,
     FileType,
@@ -77,6 +78,11 @@ def is_private_envelope(envelope: EventEnvelope) -> bool:
         "c2c",
         "direct_message",
     )
+
+
+def is_group_envelope(envelope: EventEnvelope) -> bool:
+    """判断事件是否来自 QQ 群聊场景（`group`）。"""
+    return envelope.source_target is not None and envelope.source_target.kind == "group"
 
 
 _TZ_CST = timezone(timedelta(hours=8))
@@ -504,6 +510,22 @@ def build_bind_guide_card(feature_name: str, *, personal_only: bool = False) -> 
     )
 
 
+async def reply_bind_guide_or_ignore(
+    client: HostClient,
+    envelope: EventEnvelope,
+    feature_name: str,
+    *,
+    personal_only: bool = False,
+) -> DispatchOutcome:
+    """群聊内静默忽略未绑定/账号引导卡片；私聊与频道仍发送完整引导卡片。"""
+    if is_group_envelope(envelope):
+        return DispatchOutcome.ignored()
+    await client.reply_card(
+        envelope, build_bind_guide_card(feature_name, personal_only=personal_only)
+    )
+    return DispatchOutcome.handled()
+
+
 def build_mys_error_card(
     action: str, exc: MysApiError, *, is_admin: bool = False, is_private: bool = False
 ) -> CardSpec:
@@ -888,10 +910,12 @@ async def handle_mys_command_error(
     action_name: str,
     stage: str,
     error_handler: ErrorHandler | None = None,
-) -> None:
-    """已知业务错误保留友好引导卡；网络或未知异常统一走 V8 `ErrorHandler` / `report_error`。"""
+) -> DispatchOutcome:
+    """已知业务错误保留友好引导卡；群聊遇登录失效/需重绑静默忽略；其余走 V8 `ErrorHandler`。"""
     if isinstance(exc, MysApiError):
-        if exc.is_auth_expired or exc.is_permission_denied:
+        if exc.is_auth_expired:
+            if is_group_envelope(envelope):
+                return DispatchOutcome.ignored()
             await client.reply_card(
                 envelope,
                 build_mys_error_card(
@@ -901,7 +925,18 @@ async def handle_mys_command_error(
                     is_private=is_private_envelope(envelope),
                 ),
             )
-            return
+            return DispatchOutcome.handled()
+        if exc.is_permission_denied:
+            await client.reply_card(
+                envelope,
+                build_mys_error_card(
+                    action_name,
+                    exc,
+                    is_admin=envelope.effective_actor_level().is_admin(),
+                    is_private=is_private_envelope(envelope),
+                ),
+            )
+            return DispatchOutcome.handled()
         code = f"MYS_{exc.retcode}"
     else:
         code = f"{stage.upper()}_{type(exc).__name__.upper()}"
@@ -915,3 +950,4 @@ async def handle_mys_command_error(
         stage=stage,
         send_card=True,
     )
+    return DispatchOutcome.handled()

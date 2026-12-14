@@ -49,9 +49,10 @@ from .mys_models import (
 )
 from .store_helpers import (
     QueryCookieCandidate,
-    build_bind_guide_card,
     handle_mys_command_error,
+    is_group_envelope,
     now_cst_hm,
+    reply_bind_guide_or_ignore,
     reply_png_or_card,
     resolve_profile_query_cookies,
     resolve_query_cookie,
@@ -132,19 +133,29 @@ def _profile_action_row(role_id: str | None = None) -> list[CardButton]:
     ]
 
 
-def _profile_extra_row() -> list[CardButton]:
-    return [
+def _profile_extra_row(*, is_group: bool = False) -> list[CardButton]:
+    buttons = [
         CardButton.command("profile_note", "实时便签", "/便签").with_enter(True).outline(),
-        CardButton.command("profile_mys", "米游社菜单", "/米游社").with_enter(True).secondary(),
     ]
+    if not is_group:
+        buttons.append(
+            CardButton.command("profile_mys", "米游社菜单", "/米游社").with_enter(True).secondary()
+        )
+    return buttons
 
 
-def _note_action_row() -> list[CardButton]:
-    return [
+def _note_action_row(*, is_group: bool = False) -> list[CardButton]:
+    buttons = [
         CardButton.command("note_refresh", "刷新便笺", "/便笺").with_enter(True).primary(),
-        CardButton.command("note_signin", "每日签到", "/米游社 签到").with_enter(True).outline(),
-        CardButton.command("note_market", "好星友市集", "/市集").with_enter(True).secondary(),
     ]
+    if not is_group:
+        buttons.append(
+            CardButton.command("note_signin", "每日签到", "/米游社 签到").with_enter(True).outline()
+        )
+    buttons.append(
+        CardButton.command("note_market", "好星友市集", "/市集").with_enter(True).secondary()
+    )
+    return buttons
 
 
 # ---- 1. /图鉴 ----
@@ -295,7 +306,7 @@ async def handle_news_command(
         items = await mys.get_news(news_type, page_size=5)
         await client.reply_card(params.envelope, build_news_list_card(news_type, items))
     except Exception as exc:
-        await handle_mys_command_error(
+        return await handle_mys_command_error(
             client,
             params.envelope,
             exc,
@@ -348,7 +359,7 @@ async def handle_codes_command(
         codes = await mys.get_redeem_codes()
         await client.reply_card(params.envelope, build_redeem_codes_card(codes))
     except Exception as exc:
-        await handle_mys_command_error(
+        return await handle_mys_command_error(
             client,
             params.envelope,
             exc,
@@ -404,8 +415,7 @@ async def handle_market_command(
         client, crypto_box, params.envelope.actor_openid, allow_service_fallback=True
     )
     if not cookie:
-        await client.reply_card(params.envelope, build_bind_guide_card("好星友市集"))
-        return DispatchOutcome.handled()
+        return await reply_bind_guide_or_ignore(client, params.envelope, "好星友市集")
 
     crop_kw = (params.command_args or "").replace("\r", " ").replace("\n", " ").strip()[:32] or None
     try:
@@ -453,7 +463,7 @@ async def handle_market_command(
             md_footnote=m_foot,
         )
     except Exception as exc:
-        await handle_mys_command_error(
+        return await handle_mys_command_error(
             client,
             params.envelope,
             exc,
@@ -599,14 +609,12 @@ async def handle_profile_command(
                 allow_shared_fallback=True,
             )
             if not candidates:
-                await client.reply_card(params.envelope, build_bind_guide_card(action_name))
-                return DispatchOutcome.handled()
+                return await reply_bind_guide_or_ignore(client, params.envelope, action_name)
             profile, no_usable_login = await _fetch_profile_for_explicit_uid(
                 mys, explicit_uid, candidates
             )
             if no_usable_login or profile is None:
-                await client.reply_card(params.envelope, build_bind_guide_card(action_name))
-                return DispatchOutcome.handled()
+                return await reply_bind_guide_or_ignore(client, params.envelope, action_name)
             role_id = profile.role_id
         else:
             # 无参查询自己严格要求本人绑定，不复用服务账号或他人本地凭据
@@ -614,10 +622,9 @@ async def handle_profile_command(
                 client, crypto_box, params.envelope.actor_openid, allow_service_fallback=False
             )
             if not cookie:
-                await client.reply_card(
-                    params.envelope, build_bind_guide_card(action_name, personal_only=True)
+                return await reply_bind_guide_or_ignore(
+                    client, params.envelope, action_name, personal_only=True
                 )
-                return DispatchOutcome.handled()
             resolved = await _resolve_role_identity(mys, cookie, meta, "")
             if resolved is None:
                 card = (
@@ -651,7 +658,7 @@ async def handle_profile_command(
             p_card_kb = (
                 info_card(profile.planet_name)
                 .action_row(_profile_action_row(profile.role_id))
-                .action_row(_profile_extra_row())
+                .action_row(_profile_extra_row(is_group=is_group_envelope(params.envelope)))
                 .build()
                 .build_keyboard()
             )
@@ -670,7 +677,7 @@ async def handle_profile_command(
                 md_keyboard=p_card_kb,
             )
     except Exception as exc:
-        await handle_mys_command_error(
+        return await handle_mys_command_error(
             client,
             params.envelope,
             exc,
@@ -685,7 +692,7 @@ async def handle_profile_command(
 # ---- 6. /便笺 ----
 
 
-def build_note_card(note: PlanetNote) -> CardSpec:
+def build_note_card(note: PlanetNote, *, is_group: bool = False) -> CardSpec:
     title = f"{note.nickname}的实时便笺" if note.nickname else "星布谷地实时便笺"
     builder = info_card(title, eyebrow="星布谷地 · 实时便笺", badge="实时同步")
     if note.role_id:
@@ -696,7 +703,7 @@ def build_note_card(note: PlanetNote) -> CardSpec:
         builder.body("\n".join(f"- {ln}" for ln in note.highlights))
     elif not note.items:
         builder.summary_quote("米游社当前未返回可展示的便笺指标，请稍后刷新。")
-    builder.action_row(_note_action_row())
+    builder.action_row(_note_action_row(is_group=is_group))
     builder.footnote("数据聚合自星布谷地实况、格连商店与每日签到")
     return builder.build()
 
@@ -713,10 +720,9 @@ async def handle_note_command(
         client, crypto_box, params.envelope.actor_openid, allow_service_fallback=False
     )
     if not cookie:
-        await client.reply_card(
-            params.envelope, build_bind_guide_card("实时便笺", personal_only=True)
+        return await reply_bind_guide_or_ignore(
+            client, params.envelope, "实时便笺", personal_only=True
         )
-        return DispatchOutcome.handled()
 
     try:
         resolved = await _resolve_role_identity(mys, cookie, meta, "")
@@ -727,9 +733,12 @@ async def handle_note_command(
             server=server or None,
             nickname=nickname,
         )
-        await client.reply_card(params.envelope, build_note_card(note))
+        await client.reply_card(
+            params.envelope,
+            build_note_card(note, is_group=is_group_envelope(params.envelope)),
+        )
     except Exception as exc:
-        await handle_mys_command_error(
+        return await handle_mys_command_error(
             client,
             params.envelope,
             exc,
