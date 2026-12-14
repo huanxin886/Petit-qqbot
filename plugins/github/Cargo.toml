@@ -1,0 +1,45 @@
+[package]
+name = "hx-plugin-github"
+description = "Managed Rust sidecar plugin for GitHub repo/PR/comment monitoring, ETag polling, and bidirectional QQ interactions"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[lib]
+name = "hx_plugin_github"
+path = "src/lib.rs"
+
+[[bin]]
+name = "hx-plugin-github"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+base64.workspace = true
+bot-plugin-sdk.workspace = true
+bot-rpc-schema.workspace = true
+chrono.workspace = true
+getrandom.workspace = true
+hex.workspace = true
+hmac.workspace = true
+qq-official-types.workspace = true
+reqwest.workspace = true
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+subtle.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+futures-util.workspace = true
+# test-util：防抖合并单测用 `start_paused` 虚拟时钟，避免依赖真实耗时导致抖动。
+tokio = { workspace = true, features = ["test-util"] }
+tokio-tungstenite.workspace = true

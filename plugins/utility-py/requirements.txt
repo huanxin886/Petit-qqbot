@@ -1,0 +1,5 @@
+# 核心运行依赖（本地开发可先 `pip install -e ../../sdks/python`）
+websockets>=13
+httpx>=0.27
+# 必装：宿主媒体白名单与 QQ file_type=1 禁止 image/svg+xml，/card 必须上传 image/png
+pillow>=10.0

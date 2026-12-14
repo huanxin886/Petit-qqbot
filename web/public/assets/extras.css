@@ -1,0 +1,268 @@
+/* 胶囊按钮、图标微动效、状态胶囊、参考码、页脚、语义圆点与减弱动效 */
+.btn {
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    transform 140ms var(--ease-press),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    opacity 160ms ease;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn:disabled,
+.btn.is-disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.btn-primary {
+  background: var(--cta-bg);
+  color: var(--cta-fg);
+  box-shadow: var(--cta-shadow);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--cta-bg-hover);
+}
+
+.btn-glass {
+  background: var(--glass-inner-bg);
+  color: var(--fg);
+  border-color: var(--glass-border-subtle);
+}
+
+.btn-glass:hover:not(:disabled) {
+  background: var(--glass-slot-bg);
+}
+
+.btn-icon {
+  position: relative;
+  width: 15px;
+  height: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.btn-icon svg {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  transition: transform 220ms var(--ease-spring), opacity 180ms ease;
+}
+
+.btn-icon .ic-check { opacity: 0; transform: scale(0.6); }
+.btn.copied .btn-icon .ic-copy { opacity: 0; transform: scale(0.6); }
+.btn.copied .btn-icon .ic-check { opacity: 1; transform: scale(1); }
+
+.btn-spinner {
+  width: 15px;
+  height: 15px;
+  animation: spinArc 680ms linear infinite;
+  display: none;
+}
+
+.btn.is-loading .btn-spinner { display: inline-block; }
+.btn.is-loading .btn-arrow { display: none; }
+
+/* 顶部轻量状态胶囊与无 state 引导胶囊 */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--glass-inner-bg);
+  border: 1px solid var(--glass-inner-border);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fg-secondary);
+  white-space: nowrap;
+}
+
+.channel-status {
+  margin-bottom: 16px;
+}
+
+.notice-pill {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--glass-inner-bg);
+  border: 1px solid var(--glass-inner-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--fg-secondary);
+  text-align: center;
+}
+
+/* 淡灰可复制参考码与提示文字 */
+.ref-chip {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  margin-bottom: 18px;
+  border-radius: 999px;
+  background: var(--glass-inner-bg);
+  border: 1px solid var(--glass-inner-border);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--fg-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 150ms ease, background-color 150ms ease, transform 140ms var(--ease-press);
+}
+
+.ref-chip:hover {
+  color: var(--fg-secondary);
+  background: var(--glass-slot-bg);
+}
+
+.ref-chip:active {
+  transform: scale(0.97);
+}
+
+.hint-note {
+  margin: 14px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--fg-muted);
+}
+
+.hint-note.danger {
+  color: var(--dot-danger);
+}
+
+.card-foot {
+  width: 100%;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11.5px;
+  color: var(--fg-muted);
+  text-align: left;
+}
+
+.card-foot a {
+  color: var(--fg-secondary);
+  text-decoration: none;
+  border-bottom: 1px solid var(--hairline);
+  transition: color 150ms ease, border-color 150ms ease;
+}
+
+.card-foot a:hover {
+  color: var(--fg);
+  border-color: var(--fg-secondary);
+}
+
+.nowrap {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.page-footer {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 0 16px 20px;
+  font-size: 11.5px;
+  color: var(--fg-muted);
+}
+
+/* 7px 柔和语义小圆点 */
+.tone-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+  background: var(--dot-neutral);
+}
+.tone-dot[data-tone="info"]    { background: var(--dot-info); }
+.tone-dot[data-tone="success"] { background: var(--dot-success); }
+.tone-dot[data-tone="warning"] { background: var(--dot-warning); }
+.tone-dot[data-tone="danger"]  { background: var(--dot-danger); }
+.tone-dot[data-tone="merged"]  { background: var(--dot-merged); }
+
+@media (max-width: 480px) {
+  .topbar { padding: 16px 14px 0; }
+  .glass-card { padding: 26px 20px 22px; border-radius: 22px; }
+  .code-grid { gap: 5px; }
+  .code-digit { height: 46px; font-size: 20px; border-radius: 10px; }
+  .identity-row { padding: 10px 11px; gap: 6px; }
+  .card-foot { font-size: 11px; gap: 8px; }
+  .notice-pill { border-radius: 16px; padding: 10px 14px; }
+}
+
+/* 尊重 prefers-reduced-motion 与 ?instant=1 */
+:root[data-instant="true"] .verify-pane { display: none !important; }
+:root[data-instant="true"] .result-pane { display: flex !important; animation: none !important; filter: none !important; }
+:root[data-instant="true"] .code-digit,
+:root[data-instant="true"] .draw-check,
+:root[data-instant="true"] .draw-x-1,
+:root[data-instant="true"] .draw-x-2,
+:root[data-instant="true"] .shake-micro,
+:root[data-instant="true"] .ripple-once { animation: none !important; stroke-dashoffset: 0 !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .orb,
+  .spinner-svg,
+  .spinner-ring-pulse,
+  .pulse-dots span,
+  .result-pane,
+  .code-digit,
+  .draw-check,
+  .draw-x-1,
+  .draw-x-2,
+  .shake-micro,
+  .ripple-once {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  .verify-pane { display: none !important; }
+  .result-pane { display: flex !important; filter: none !important; }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>页面不存在 · ExampleBot</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/assets/tokens.css">
+  <link rel="stylesheet" href="/assets/base.css">
+  <link rel="stylesheet" href="/assets/extras.css">
+  <link rel="stylesheet" href="/assets/verify.css">
+  <script src="/assets/theme.js"></script>
+</head>
+<body data-page="404">
+  <div class="ambient" aria-hidden="true">
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="orb orb-c"></div>
+    <div class="noise"></div>
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-mark" data-bot-mark>Pr</span>
+      <span data-bot-name>ExampleBot</span>
+    </a>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换浅色或深色主题">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+  </header>
+
+  <main class="stage">
+    <section class="glass-card" aria-labelledby="notfound-title">
+      <div class="glass-sheen" aria-hidden="true"></div>
+      <div class="result-pane">
+        <div class="status-circle tone-neutral" aria-hidden="true">
+          <span class="mono">404</span>
+        </div>
+        <h1 id="notfound-title" class="title">未找到该页面</h1>
+        <p class="subtitle">你访问的地址不存在、已迁移，或不属于公开验证页面范围。</p>
+
+        <div class="btn-stack">
+          <a class="btn btn-primary" href="/">返回验证首页</a>
+        </div>
+
+        <div class="card-foot">
+          <span class="mono">HTTP 404</span>
+          <span class="nowrap">verify.example.com</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <span data-bot-name>ExampleBot</span> · 如需验证请在 QQ 对话中打开专属链接
+  </footer>
+</body>
+</html>

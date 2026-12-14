@@ -1,0 +1,317 @@
+# ============================================================================
+# Hx-qqbot 宿主配置文件示例（复制为 config/bot.toml 后按需修改）
+#
+# 安全红线：
+# - 严禁将真实 app_secret / admin_tokens / client_secret / webhook_secret /
+#   HX_QQBOT_MASTER_KEY 提交到 Git 仓库（config/bot.toml 已被 .gitignore 忽略）。
+# - 生产环境推荐全部通过环境变量注入（支持 HX_QQBOT__<SECTION>__<FIELD> 覆盖）。
+# - 校验命令：hx-qqbot-cli validate-config --config config/bot.example.toml
+# - 生成主密钥：hx-qqbot-cli gen-key  ->  HX_QQBOT_MASTER_KEY
+# ============================================================================
+
+[server]
+# 公网 Kastron HTTP 网关监听地址（生产建议仅绑 127.0.0.1:8080，前置 Caddy/OpenResty 反代 HTTPS）
+bind_addr = "127.0.0.1:8080"
+# 预留字段；内部 Sidecar WS Broker 与二进制媒体上传默认物理隔离绑定于 127.0.0.1:0 随机回环端口
+rpc_bind_addr = "127.0.0.1:18790"
+# 对外公网 HTTPS 根地址（用于签发 /media/{id} 短期外链与 GitHub OAuth 回调地址）
+public_base_url = "https://bot.example.com"
+# 可选：前后端分离托管的 OAuth 网页基地址（如 Cloudflare Workers Static Assets）
+# 配置后宿主 `/oauth/github*` 不再输出内联 HTML，统一 302 跳转并通过一次性 ticket 交换 JSON
+# 也支持环境变量 HX_QQBOT__SERVER__OAUTH_UI_BASE_URL 覆盖（设为空白则回退内联 HTML）
+# oauth_ui_base_url = "https://verify.example.com"
+# 受信任反向代理网段（仅信任来自这些 CIDR 的 X-Forwarded-For）
+trusted_proxy_cidrs = ["127.0.0.1/32", "::1/128"]
+# 全局单请求体最大字节数（默认 10 MiB）
+max_body_bytes = 10485760
+# QQ Webhook Ed25519 时间戳允许的最大时钟偏差（秒，默认 ±300s 防重放）
+webhook_max_skew_secs = 300
+# 管理面 `/admin/*` Bearer 令牌（生产强烈建议留空并改用环境变量 HX_QQBOT__ADMIN_TOKEN 注入）
+admin_tokens = []
+# 是否挂载 OpenAPI 3.1 文档（始终受 `admin` Bearer 鉴权保护，不会裸露给公网）
+enable_openapi = true
+
+[storage]
+# SQLite WAL 独占数据库路径（自动建表与版本化迁移）
+db_path = "data/host.db"
+# 托管 Sidecar 插件目录（扫描 plugins/*/plugin.toml，自动跳过 enabled = false）
+plugins_dir = "plugins"
+# 插件专属数据与 tmp 沙箱根目录（宿主自动创建 <id>/ 与 <id>/tmp/）
+plugins_data_dir = "data/plugins"
+# 富媒体本地内容寻址存储目录（<media_dir>/<sha256前2位>/<sha256>）
+media_dir = "data/media"
+# 存放 32 字节 AEAD（ChaCha20-Poly1305）主密钥的环境变量名（64 位 hex 或 Base64）
+master_key_env = "HX_QQBOT_MASTER_KEY"
+# SQLite 只读连接池大小（SQLITE_OPEN_READ_ONLY + PRAGMA query_only = ON）
+read_pool_size = 4
+
+# 原生多 Bot 配置（可重复添加多个 [[bots]] 节）
+[[bots]]
+id = "main"
+# 替换为 QQ 开放平台分配的数字 AppID
+app_id = "102000000"
+# 推荐通过环境变量提供 AppSecret（环境变量优先于内联明文）
+app_secret_env = "HX_QQBOT_BOT_MAIN_SECRET"
+# 是否连接沙箱 OpenAPI（https://sandbox.api.sgroup.qq.com）
+sandbox = true
+# 卡片默认渲染模式：auto | native_markdown | template_markdown | plain_text
+# auto 会依次尝试：原生 Markdown -> 模板 Markdown（若配置模板 ID）-> 对齐纯文本
+default_render_mode = "auto"
+# 可选：QQ 开放平台审核通过的自定义 Markdown 模板 ID
+# markdown_template_id = "102000000_1700000000"
+enabled = true
+
+# 示例第二机器人（默认禁用）
+[[bots]]
+id = "canary"
+app_id = "102000001"
+app_secret_env = "HX_QQBOT_BOT_CANARY_SECRET"
+sandbox = true
+default_render_mode = "plain_text"
+enabled = false
+
+[quota]
+# 群聊 / C2C 插件主动通知在群里无人说话时先暂存，等下一条群消息到达后以被动回复一并发出（不占每月主动配额）
+defer_until_activity = true
+# 群主已开启「机器人主动在群聊内发言」时可改为：defer_until_activity = false + 调高 group_monthly_limit；
+# 主动推送失败时转入队列，等下一条群消息补发
+flush_inbox_on_activity = true
+# QQ 官方主动消息配额护栏（群/C2C 默认每月 4 条；频道默认每日 100 条）
+group_monthly_limit = 4
+c2c_monthly_limit = 4
+channel_daily_limit = 100
+dm_daily_limit = 100
+# Digest 摘要时间窗聚合秒数（合并同一 bot + target + plugin 的多条主动通知）
+digest_window_secs = 60
+
+# 可选：按 bot_id / target_kind / target_id 精细覆盖限额（匹配维度越多优先级越高）
+# [[quota.overrides]]
+# bot_id = "main"
+# target_kind = "group"
+# target_id = "REPLACE_WITH_GROUP_OPENID"
+# limit = 10
+
+[media]
+# 单个富媒体上传体积上限（默认 10 MiB）
+max_upload_bytes = 10485760
+# `/media/{id}?exp=...&sig=...` HMAC 签名 URL 最大有效期（秒）
+signed_url_ttl_secs = 600
+# 本地媒体对象默认保留时长（秒，默认 24 小时，过期由后台任务自动清理）
+default_object_ttl_secs = 86400
+# 独立媒体签名密钥环境变量名（未设置时宿主自动从主密钥经域分离 SHA-256 派生）
+signing_secret_env = "HX_QQBOT_MEDIA_SIGNING_SECRET"
+
+# 可选：对象存储后端占位配置（预留接口契约）
+# [media.s3]
+# endpoint = "https://s3.example.com"
+# bucket = "hx-qqbot-media"
+# region = "auto"
+# access_key_env = "S3_ACCESS_KEY_ID"
+# secret_key_env = "S3_SECRET_ACCESS_KEY"
+
+[routing]
+# Guard 前置守卫 RPC 短超时（毫秒）
+guard_timeout_ms = 200
+# Guard 超时/故障时的容错策略：open（放行，默认） | closed（拦截）
+guard_fail_policy = "open"
+# 多轮对话独占会话锁默认 TTL（秒；用户发送 /cancel 可随时强制退出）
+default_session_ttl_secs = 120
+# 识别文本指令的前缀列表
+command_prefixes = ["/"]
+# 群聊/频道免 @ 响应开关（需在 QQ 开放平台同步开启接收全部消息 / GROUP_MESSAGE_CREATE）
+respond_without_at = true
+# 是否允许省略 / 前缀，仅对已注册的主指令或别名精确匹配触发（默认关闭，普通闲聊零误触）
+allow_bare_command = false
+# 可选纯文本 @昵称 兜底列表（群全量模式优先识别 QQ 官方 mentions[].is_you；用户手打纯文本 @昵称 /指令 时可按此兜底）
+mention_aliases = []
+
+[github]
+# 是否启用内置 GitHub App OAuth 身份绑定与无 Token 受控代理
+enabled = false
+# GitHub App ID（只读代理签发 App JWT 的 iss）；未填时回退用 client_id，两者都缺则无法换取安装令牌
+# app_id = 123456
+# client_id = "Iv1.REPLACE_WITH_GITHUB_CLIENT_ID"
+client_secret_env = "HX_QQBOT_GITHUB_CLIENT_SECRET"
+# Webhook 双密钥平滑轮换（验证 X-Hub-Signature-256 时同时接受主密钥与上一版密钥）
+webhook_secret_env = "HX_QQBOT_GITHUB_WEBHOOK_SECRET"
+webhook_secret_previous_env = "HX_QQBOT_GITHUB_WEBHOOK_SECRET_PREVIOUS"
+api_base_url = "https://api.github.com"
+oauth_base_url = "https://github.com"
+# GitHub App 私钥 PEM：插件经宿主只读代理换 installation token 用（需 Repository Contents: Read）。
+# 配置后 push 卡片才能显示 GitHub 同款 `+N -M`（compare 接口），公开仓库不配也能匿名读。
+app_private_key_pem_env = "HX_QQBOT_GITHUB_APP_PRIVATE_KEY_PEM"
+oauth_scopes = ["read:user", "repo"]
+# 群聊防抢绑 6 位一次性短码有效期（秒，仅存 SHA-256 哈希，限 5 次错误尝试）
+short_code_ttl_secs = 300
+# 高危写操作（Merge / Close）二次确认令牌有效期（秒）
+confirm_ttl_secs = 300
+oauth_state_ttl_secs = 300
+bot_display_name = "Hx-qqbot"
+
+[github_verify]
+# 独立「只读 GitHub 身份与活跃度校验」通道（与上方主读写 [github] App 彻底隔离）。
+# 安全特性：默认仅申请 `read:user` 最小只读 scope，OAuth token 仅在回调内存短暂使用后
+# Zeroizing 清零，绝不写入 SQLite、绝不返回给插件、绝不打印日志。
+# 环境变量覆盖前缀：HX_QQBOT__GITHUB_VERIFY__*
+enabled = false
+# client_id = "Ov23li_VERIFY_READONLY_CLIENT_ID"
+client_secret_env = "HX_QQBOT_GITHUB_VERIFY_CLIENT_SECRET"
+api_base_url = "https://api.github.com"
+oauth_base_url = "https://github.com"
+# 严禁默认申请 `repo` 写 scope；如需校验 Star，请在 GitHub App 勾选 Starring: Read-only
+oauth_scopes = ["read:user"]
+# 路径 A（活跃开发者）：公开仓库数 >= public_repos_min 且近 recent_days 天 PR + Issue >= recent_activity_min（默认 > 1 即 >= 2）
+public_repos_min = 1
+recent_days = 14
+recent_activity_min = 2
+# 路径 B（绑定仓库白名单）：任一仓库满足 Star / PR >= 1 / Issue >= 1 即通过（大小写自动归一化去重）
+target_repos = [
+    # "example-org/petit-qqbot",
+]
+# 是否合并运行期动态白名单表（github_verify_repos，含 /gh watch 联动与管理员手动添加）
+include_dynamic_repos = true
+# 单次校验最多检查的合并后仓库数（防 GitHub Search API 触发限流）
+max_checked_repos = 20
+oauth_state_ttl_secs = 300
+short_code_ttl_secs = 300
+# 群聊 /gh verify 是否要求回填 6 位确认短码（设为 false 时网页通过即生效，无需 /gh verify-confirm）
+require_confirm_code = false
+bot_display_name = "Hx-qqbot"
+
+[github_verify.join_gate]
+# 新成员入群自动 GitHub 身份守卫：进群即禁言约 30 天 + 发直连验证链接（免确认码）+ 通过自动解禁欢迎 + 1 小时超时仍在禁言则移出
+enabled = false
+# 设为 true 时默认覆盖本 Bot 全部群聊，也可用 group_openids 或群内 /入群验证 开启|关闭 按群控制
+apply_to_all_groups = false
+group_openids = []
+group_display_name = "开发者交流群"
+fallback_group_hint = "日常使用交流请移步用户交流群。"
+# 29 天 23 小时 50 分钟（规避腾讯 30 天上限时钟偏差报错）
+mute_duration_secs = 2591400
+# 1 小时未验证且仍处于禁言状态则自动移出
+verify_timeout_secs = 3600
+skip_if_already_verified = true
+
+[rbac]
+# 四级静态权限体系（3级 super_admins > 2级 admins > 1级 trusted_users > 0级普通成员）
+# 安全红线：super_admins（超级管理员）仅限在此处静态声明，严禁经数据库、/perm 或 Admin API 动态授予。
+# 动态提权/降权（user / trusted / admin）请使用 QQ 内置指令 /perm 或受保护本机接口 PUT /admin/rbac/roles。
+super_admins = [
+    # { bot_id = "main", openid = "REPLACE_WITH_SUPER_ADMIN_OPENID" },
+]
+admins = [
+    # { bot_id = "main", openid = "REPLACE_WITH_ADMIN_OPENID" },
+]
+trusted_users = [
+    # { bot_id = "main", openid = "REPLACE_WITH_TRUSTED_OPENID" },
+]
+
+[access_control]
+# 三维度指令禁用/忽略引擎（全局指令 × 群聊/频道 × 用户），支持运行期 /cmd 与 PUT /admin/access/rules 动态管理。
+# 默认模式为 "ignore"（完全静默零回复、零转发并在 /help 中自动隐藏）；可选 "deny"（回复简洁中文拦截卡）。
+disabled_command_mode = "ignore"
+# 全局禁用指令列表（自动按主指令与别名双向归一；禁止全局禁用保命指令 /cmd 与 /perm）
+disabled_commands = [
+    # "/米游社",
+]
+# 全局禁用/忽略的群聊 group_openid 或频道 channel_id（覆盖指令、按钮互动、活跃会话与兜底路由）
+disabled_groups = [
+    # "GROUP_OPENID_TO_IGNORE",
+]
+# 全局禁用/忽略的用户 openid（超级管理员永不受用户维度拦截）
+disabled_users = [
+    # "USER_OPENID_TO_IGNORE",
+]
+# 精细化静态规则示例：
+# [[access_control.rules]]
+# scope = "group"       # global | group | user
+# target = "GROUP_ID"   # global 留空；group/user 填对应 ID
+# command = "*"         # "*" 表示全部指令与非指令交互，或填具体指令如 "/图鉴"
+# mode = "deny"         # ignore | deny
+# reason = "本群暂未开放该功能"
+
+[rate_limit]
+# 命令级滑动窗口速率限制总开关（对宿主内置指令与所有插件指令统一生效）
+enabled = true
+# 单用户单指令默认限额（次数 / 窗口秒；0 表示不限流）
+default_user_limit = 10
+default_user_window_secs = 60
+# 单群单指令默认限额（次数 / 窗口秒；0 表示不限流）
+default_group_limit = 30
+default_group_window_secs = 60
+# 受信任成员与管理员配额倍率（超级管理员默认豁免且保命命令恒豁免）
+trusted_multiplier = 2
+admin_multiplier = 5
+exempt_super_admin = true
+# 连续触发限流达到该次数后自动写入临时封禁（0 表示关闭自动短封）
+violation_ban_threshold = 0
+violation_ban_secs = 300
+# 单指令静态限流覆盖示例（SQLite 动态 /ratelimit set 优先级更高）：
+# [[rate_limit.commands]]
+# command = "/图鉴"
+# user_limit = 4
+# user_window_secs = 30
+# group_limit = 20
+# group_window_secs = 60
+# mode = "deny"
+
+# -----------------------------------------------------------------------------
+# 群聊内容守卫（防陌生外链、未放行卡片/小程序与含外链文档，默认关闭确保零侵入）
+# -----------------------------------------------------------------------------
+[content_guard]
+enabled = false
+active = true
+# 命中违规后的禁言时长（秒；0 表示仅撤回不禁言，上限 2592000 即 30 天）
+mute_secs = 60
+# 是否拦截未放行卡片/小程序（白名单域名分享卡与纯图片卡片仍自动放行）
+block_cards = true
+# 是否检测含非白名单外链的文档（云文档链接 + 文档附件安全下载扫描）
+block_doc_links = true
+# 文档附件无法下载/超限/加密不可扫描时是否直接拦截
+block_unscannable_docs = false
+# 处置后是否在群内发 1 条极简脱敏提醒（绝不回显违规域名或链接）
+notify_on_action = true
+# 附件扫描单文件最大字节上限（默认 2 MiB，上限 10 MiB）
+doc_scan_max_bytes = 2097152
+# 附件扫描超时时间（毫秒，范围 500..=15000）
+doc_scan_timeout_ms = 3000
+# 静态追加白名单域名（与内置默认白名单合并，并可通过 /外链守卫 或 Admin API 实时调整）
+extra_allowed_domains = []
+# 静态黑名单域名（优先级高于白名单）
+blocked_domains = []
+
+# -----------------------------------------------------------------------------
+# GitHub Release 新版本 APK 自动推送到 QQ 群（默认关闭）
+# 凭据复用：QQ AppID/Secret 取自 bot_id 对应的 [[bots]]；GitHub Webhook 验签密钥取自 [github]
+#（webhook_secret / HX_QQBOT_GITHUB_WEBHOOK_SECRET），这里不再重复配置。
+# Webhook 需要 [github].enabled = true，并在仓库 Settings → Webhooks 订阅 Releases 事件，
+# Payload URL 指向 <public_base_url>/webhook/github；轮询兜底不依赖 Webhook。
+# 环境变量：TARGET_GROUP_OPENIDS（逗号分隔，覆盖 target_group_openids）、TEST_GROUP_OPENID，
+# 以及 HX_QQBOT__RELEASE_PUSH__<字段名大写>（如 HX_QQBOT__RELEASE_PUSH__ENABLED=true）。
+# -----------------------------------------------------------------------------
+[release_push]
+enabled = false
+bot_id = "main"
+repo = "example-org/example-app"
+# APK 资产文件名通配（仅支持 *）；同名 .sha256 或 SHA256SUMS.txt 存在时强制校验
+asset_glob = "ExampleApp-*-arm64-v8a.apk"
+# tag 含任一子串视为预览版跳过（手动触发加 force 可越过）
+skip_tag_substrings = ["-preview.", ".preview."]
+skip_drafts = true
+# 正式推送目标群 openid
+target_group_openids = []
+# 测试群 openid（Admin API target = "test" 使用；/发版推送 测试 直接推当前群，无需配置）
+# test_group_openid = ""
+# 轮询兜底间隔（秒，0 关闭，最小 60）
+poll_interval_secs = 600
+# 首次上线时是否把当前最新版推出去（默认只记为已见，防止刷旧版）
+push_existing_on_first_run = false
+# 群文件上限（字节，QQ 硬上限 200 MiB）
+max_file_bytes = 209715200
+mirror_url = ""
+# 更新摘要最大字符数
+summary_max_chars = 500
+# .apk 被 QQ 以格式/风控拒收时改传不压缩 ZIP
+zip_fallback = true
+# 临时目录（缺省为 <db_path 所在目录>/tmp/release_push）
+# temp_dir = "data/tmp/release_push"

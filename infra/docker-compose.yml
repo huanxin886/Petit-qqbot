@@ -1,0 +1,108 @@
+# Hx-qqbot Docker Compose 部署编排（需 Docker Compose v2.24.0+ 支持 additional_contexts 与 env_file.required）
+#
+# 使用步骤：
+#   1. 在仓库根目录准备 config/bot.toml（可由 config/bot.example.toml 复制并修改）
+#   2. 在仓库根目录创建 .env（仅存敏感密钥，切勿提交到 Git）：
+#        HX_QQBOT_MASTER_KEY=<64位hex，可用 hx-qqbot-cli gen-key 生成>
+#        HX_QQBOT__ADMIN_TOKEN=<随机高强度管理端 Bearer Token>
+#        HX_QQBOT_BOT_MAIN_SECRET=<QQ 机器人 AppSecret>
+#        HX_QQBOT_GITHUB_CLIENT_SECRET=<可选：GitHub OAuth Client Secret>
+#        HX_QQBOT_GITHUB_WEBHOOK_SECRET=<可选：GitHub App Webhook Secret>
+#        HX_QQBOT_MEDIA_SIGNING_SECRET=<可选：媒体签名 HMAC 密钥>
+#   3. 启动：
+#        docker compose -f infra/docker-compose.yml up -d --build
+#
+# 切换镜像变体：
+#   - 默认 `slim`：仅 Rust 宿主 + hx-qqbot-cli + plugins/github
+#   - 需要 Python Sidecar 插件（如 utility-py）时，将 `target` 改为 `with-python`
+#     （默认预装 Pillow 输出 image/png，按需开启 INSTALL_CJK_FONTS 支持中文 Noto 字体）
+
+services:
+  hx-qqbot:
+    container_name: petit-qqbot
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+      # 默认使用 `with-python`（包含星布喵小助手 petit-planet 与 utility-py）；如仅需 Rust 宿主+github 可改为 `slim`
+      target: with-python
+      args:
+        INSTALL_PILLOW: "true"
+        INSTALL_CJK_FONTS: "true"
+    restart: unless-stopped
+    # 严禁 0.0.0.0 暴露到公网；仅监听宿主机回环端口，由前置 OpenResty / Caddy 终结 HTTPS
+    ports:
+      - "127.0.0.1:8080:8080"
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      # 容器内需监听 0.0.0.0 才能接受 Docker 回环端口转发；内部 WS/Media 仍严格绑定 127.0.0.1:0
+      HX_QQBOT__SERVER__BIND_ADDR: "0.0.0.0:8080"
+      RUST_LOG: "${RUST_LOG:-info}"
+      # 以下敏感变量均由 .env 注入，此处仅保留占位引用（严禁硬编码真实密钥）
+      HX_QQBOT_MASTER_KEY: "${HX_QQBOT_MASTER_KEY:?set HX_QQBOT_MASTER_KEY in .env}"
+      HX_QQBOT__ADMIN_TOKEN: "${HX_QQBOT__ADMIN_TOKEN:?set HX_QQBOT__ADMIN_TOKEN in .env}"
+    volumes:
+      - ../config/bot.toml:/app/config/bot.toml:ro
+      # 容器内以非 root 用户 qqbot (UID/GID 10001) 运行；Linux 宿主机首次启动前请确保目录可写：
+      #   mkdir -p data/plugins data/media && chown -R 10001:10001 data
+      - ../data:/app/data
+      # 若需挂载自定义外部插件目录，可取消注释（注意避免覆盖镜像内置 /app/plugins/github）：
+      # - ../plugins/my-plugin:/app/plugins/my-plugin:ro
+    read_only: true
+    tmpfs:
+      - /app/tmp:size=128m,mode=1770,uid=10001,gid=10001
+      - /tmp:size=64m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    # 为 Kastron 10s drain + 多 Sidecar host.shutdown 排空与 SQLite WAL checkpoint 预留充足缓冲
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+# =============================================================================
+# 前置 HTTPS 反向代理参考片段（任选其一，并在 bot.toml 配置 trusted_proxy_cidrs）
+# =============================================================================
+#
+# --- 1. Caddy (/etc/caddy/Caddyfile) ---
+# bot.example.com {
+#     encode zstd gzip
+#     reverse_proxy 127.0.0.1:8080 {
+#         header_up X-Real-IP {remote_host}
+#         flush_interval -1
+#     }
+# }
+#
+# --- 2. OpenResty / Nginx ---
+# server {
+#     listen 443 ssl http2;
+#     server_name bot.example.com;
+#
+#     ssl_certificate     /etc/ssl/bot.example.com/fullchain.pem;
+#     ssl_certificate_key /etc/ssl/bot.example.com/privkey.pem;
+#     client_max_body_size 2m;
+#
+#     location / {
+#         proxy_pass http://127.0.0.1:8080;
+#         proxy_http_version 1.1;
+#         proxy_set_header Host $host;
+#         proxy_set_header X-Real-IP $remote_addr;
+#         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+#         proxy_set_header X-Forwarded-Proto $scheme;
+#         proxy_read_timeout 15s;
+#         # 禁止改写请求体，确保 QQ Ed25519 与 GitHub HMAC-SHA256 原始字节验签准确
+#         proxy_request_buffering on;
+#     }
+#
+#     # 可选：在反代层进一步收紧 /admin/* 来源 IP
+#     location /admin/ {
+#         allow 127.0.0.1;
+#         deny all;
+#         proxy_pass http://127.0.0.1:8080;
+#     }
+# }

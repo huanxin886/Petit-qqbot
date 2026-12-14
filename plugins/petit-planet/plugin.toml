@@ -1,0 +1,38 @@
+id = "petit-planet"
+name = "星布谷地助手"
+version = "0.1.0"
+description = "《星布谷地》全中文 Sidecar 插件：繁星档案馆图鉴、官方公告活动订阅、兑换码、星球名片、实时便笺、好星友市集与米游社扫码签到"
+command = "python"
+args = ["main.py"]
+enabled = false
+capabilities = [
+    "qq:send_passive",
+    "qq:send_proactive",
+    "kv:rw",
+    "media:upload",
+    "media:public_url",
+    "cron:register",
+    "session:lock",
+]
+env_allowlist = [
+    "PETIT_MYS_SERVICE_COOKIE",
+    "PETIT_COOKIE_ENC_KEY",
+    "PETIT_MYS_APP_VERSION",
+    "HTTPS_PROXY",
+    "HTTP_PROXY",
+    "NO_PROXY",
+]
+
+[restart]
+mode = "on_failure"
+max_retries = 10
+initial_backoff_ms = 500
+max_backoff_ms = 30000
+
+[limits]
+max_concurrent_dispatches = 16
+rpc_timeout_ms = 15000
+heartbeat_interval_ms = 15000
+heartbeat_timeout_ms = 45000
+max_kv_bytes = 8388608
+max_media_bytes = 10485760

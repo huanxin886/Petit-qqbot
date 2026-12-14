@@ -1,0 +1,24 @@
+[package]
+name = "qq-official-types"
+description = "Zero-framework strongly typed models for QQ Official Bot OpenAPI v2, Webhook payloads, Markdown/Keyboard cards, and full-scenario events"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = ["group", "c2c", "guild", "interaction", "moderation"]
+group = []
+c2c = []
+guild = []
+interaction = []
+moderation = []
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true

@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hx-plugin-utility-py"
+version = "0.1.0"
+description = "Hx-qqbot Python Sidecar demo plugin (hitokoto, api-status, dual-theme card renderer)"
+requires-python = ">=3.11"
+dependencies = [
+    "hx-qqbot-sdk>=0.1.0",
+    "httpx>=0.27",
+    "websockets>=13",
+    # 宿主媒体白名单与 QQ OpenAPI v2 file_type=1 禁止 SVG（防 XSS），卡片图上传必须输出 image/png
+    "pillow>=10.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.6",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC"]
+# HTTP 查询辅助函数显式暴露 `timeout` 参数符合 httpx 惯例
+ignore = ["ASYNC109"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["api_client", "card_renderer", "card_renderer_png", "hitokoto_store", "main"]

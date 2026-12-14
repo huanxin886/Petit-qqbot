@@ -1,0 +1,21 @@
+{
+  "name": "hx-qqbot-web",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "routes": [
+    {
+      "pattern": "verify.example.com",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "none",
+    "run_worker_first": true
+  },
+  "vars": {
+    "API_ORIGIN": "https://bot.example.com"
+  }
+}

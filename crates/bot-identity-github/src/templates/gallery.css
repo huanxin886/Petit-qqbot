@@ -1,0 +1,395 @@
+/* QQ 官方消息卡片透明磨砂玻璃预览画廊（无顶部/左侧粗彩条，使用 7px 语义小圆点） */
+.gallery-stage {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 28px 22px 60px;
+}
+
+.gallery-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.gallery-hero h1 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.026em;
+  color: var(--fg);
+}
+
+.gallery-hero p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--fg-secondary);
+}
+
+/* 带滑动玻璃 pill 指示器的分段切换器 */
+.segmented {
+  position: relative;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-inset), 0 2px 10px rgba(0, 0, 0, 0.04);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+}
+
+.seg-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  bottom: 3px;
+  border-radius: 999px;
+  background: var(--cta-bg);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+  pointer-events: none;
+  transition: transform 280ms var(--ease-spring), width 280ms var(--ease-spring);
+  will-change: transform, width;
+}
+
+.seg-btn {
+  position: relative;
+  z-index: 1;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--fg-secondary);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 6px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 200ms ease;
+}
+
+.seg-btn.active {
+  color: var(--cta-fg);
+}
+
+.gallery-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+/* 对比模式：单列居中宽幅卡片，内部 Native Markdown 与 Plain-Text 严格左右 50/50 并排 */
+.gallery-grid[data-view="compare"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.showcase-item {
+  width: 100%;
+  border-radius: 22px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+  backdrop-filter: blur(26px) saturate(160%);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.showcase-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.showcase-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.showcase-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+
+.guard-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg-secondary);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--glass-inner-bg);
+  border: 1px solid var(--glass-inner-border);
+}
+
+.showcase-body {
+  padding: 18px;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.gallery-grid[data-view="compare"] .showcase-body {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+
+.gallery-grid[data-view="rich"] .pane-plain {
+  display: none;
+}
+
+.gallery-grid[data-view="plain"] .pane-rich {
+  display: none;
+}
+
+.pane-rich,
+.pane-plain {
+  min-width: 0;
+}
+
+.pane-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--fg-muted);
+  margin-bottom: 8px;
+}
+
+/* 模拟 QQ 聊天气泡（无左侧粗彩条，纯净同心圆角磨砂层） */
+.qq-msg-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.qq-bot-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--cta-bg);
+  color: var(--cta-fg);
+  font-size: 10px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.qq-msg-col {
+  min-width: 0;
+  flex: 1;
+}
+
+.qq-sender {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+  font-size: 11.5px;
+  color: var(--fg-muted);
+}
+
+.qq-bot-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--glass-inner-bg);
+  border: 1px solid var(--glass-inner-border);
+  color: var(--fg-secondary);
+}
+
+.qq-bubble {
+  border-radius: 4px 14px 14px 14px;
+  padding: 14px 15px 12px;
+  background: var(--glass-slot-bg);
+  border: 1px solid var(--glass-slot-border);
+  box-shadow: var(--glass-slot-shadow);
+}
+
+.qq-eyebrow {
+  font-size: 11px;
+  color: var(--fg-muted);
+  margin-bottom: 5px;
+  overflow-wrap: anywhere;
+}
+
+.qq-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 9px;
+}
+
+.qq-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--fg);
+  letter-spacing: -0.012em;
+}
+
+.qq-badge {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--glass-inner-bg);
+  border: 1px solid var(--glass-inner-border);
+  color: var(--fg-secondary);
+}
+
+.qq-quote {
+  margin: 0 0 10px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: var(--glass-inner-bg);
+  font-size: 12.5px;
+  color: var(--fg-secondary);
+}
+
+.qq-fields {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 5px 12px;
+  margin: 0 0 10px;
+  font-size: 12.5px;
+}
+
+.qq-field-key {
+  font-weight: 500;
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+
+.qq-field-val {
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+
+.qq-field-val code {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--glass-inner-bg);
+  border: 1px solid var(--glass-inner-border);
+  color: var(--fg);
+}
+
+.qq-body {
+  font-size: 12.5px;
+  color: var(--fg-secondary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-bottom: 10px;
+  line-height: 1.55;
+}
+
+.qq-footnote {
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+  font-size: 11px;
+  color: var(--fg-muted);
+}
+
+/* QQ Inline Keyboard 按钮分级（保留真实 QQ style 0 / 1 / 3 / 4 语义） */
+.qq-keyboard {
+  margin-top: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.qq-kb-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.qq-kb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  border: 1px solid var(--glass-slot-border);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: none;
+  transition: transform 140ms var(--ease-press), background-color 150ms ease;
+}
+
+.qq-kb-btn:active { transform: scale(0.97); }
+.qq-kb-btn.style-0 { background: var(--glass-slot-bg); color: var(--fg-secondary); }
+.qq-kb-btn.style-1 { background: var(--glass-slot-bg); color: var(--dot-info); border-color: color-mix(in srgb, var(--dot-info) 38%, transparent); }
+.qq-kb-btn.style-3 { background: var(--glass-slot-bg); color: var(--dot-danger); border-color: color-mix(in srgb, var(--dot-danger) 38%, transparent); }
+.qq-kb-btn.style-4 { background: #2563eb; color: #ffffff; border-color: #2563eb; }
+
+.qq-kb-lock {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  opacity: 0.78;
+}
+
+.qq-plain-pre {
+  margin: 0;
+  padding: 13px 14px;
+  border-radius: 4px 14px 14px 14px;
+  background: var(--glass-slot-bg);
+  border: 1px solid var(--glass-slot-border);
+  box-shadow: var(--glass-slot-shadow);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.62;
+  color: var(--fg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+
+@media (max-width: 860px) {
+  .gallery-grid,
+  .gallery-grid[data-view="compare"] .showcase-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .gallery-stage { padding: 18px 14px 44px; }
+  .gallery-hero h1 { font-size: 20px; }
+  .showcase-body { padding: 14px 12px; }
+  .seg-btn { padding: 6px 12px; font-size: 12px; }
+  .qq-kb-btn { font-size: 11.5px; padding: 4px 7px; }
+}

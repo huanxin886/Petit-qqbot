@@ -1,0 +1,86 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/qq-official-types",
+    "crates/qq-official-client",
+    "crates/bot-rpc-schema",
+    "crates/bot-plugin-sdk",
+    "crates/bot-core",
+    "crates/bot-supervisor",
+    "crates/bot-identity-github",
+    "crates/bot-host",
+    "crates/bot-cli",
+    "plugins/github",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+authors = ["Petit-qqbot Contributors"]
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+incompatible_msrv = "deny"
+
+[workspace.dependencies]
+# 公开 HTTP 网关依赖（仅宿主侧使用；qq-official-* 协议 crate 严禁引用 kastron）
+kastron = { path = "crates/kastron", features = ["logging", "openapi", "auth"] }
+
+# Workspace 内部 crate
+qq-official-types = { path = "crates/qq-official-types", version = "0.1.0" }
+qq-official-client = { path = "crates/qq-official-client", version = "0.1.0" }
+bot-rpc-schema = { path = "crates/bot-rpc-schema", version = "0.1.0" }
+bot-plugin-sdk = { path = "crates/bot-plugin-sdk", version = "0.1.0" }
+bot-core = { path = "crates/bot-core", version = "0.1.0" }
+bot-supervisor = { path = "crates/bot-supervisor", version = "0.1.0" }
+bot-identity-github = { path = "crates/bot-identity-github", version = "0.1.0" }
+
+# 基础异步与网络
+axum = { version = "0.8", default-features = false, features = ["json", "tokio"] }
+bytes = "1"
+futures-util = "0.3"
+http = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+tokio = { version = "1", features = ["macros", "net", "process", "rt-multi-thread", "signal", "sync", "time", "io-util", "fs"] }
+tokio-tungstenite = "0.24"
+
+# 序列化、配置与 CLI
+chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
+clap = { version = "4.5", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+toml = "0.8"
+uuid = { version = "1", features = ["v4", "serde"] }
+
+# 密码学与安全
+base64 = "0.22"
+chacha20poly1305 = "0.10"
+ed25519-dalek = { version = "2.2", default-features = false, features = ["std"] }
+getrandom = "0.2"
+hex = "0.4"
+hmac = "0.12"
+sha2 = "0.10"
+sha1 = "0.10"
+md-5 = "0.10"
+ring = "0.17"
+subtle = "2"
+zeroize = { version = "1.8", features = ["derive"] }
+
+# 压缩与文件解析
+miniz_oxide = "0.8"
+
+# 存储与可观测性
+rusqlite = { version = "0.37", features = ["bundled"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt", "json"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

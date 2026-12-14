@@ -1,0 +1,38 @@
+/target
+**/*.rs.bk
+*.pdb
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+
+# 运行期数据与密钥（绝不入库）
+/data/
+/config/bot.toml
+*.env
+.env
+.env.*
+!.env.example
+*.db
+*.db-shm
+*.db-wal
+*.pem
+*.key
+/preview/
+
+# Web / Node / Cloudflare Wrangler
+node_modules/
+.wrangler/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

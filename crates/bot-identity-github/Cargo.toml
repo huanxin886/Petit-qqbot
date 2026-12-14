@@ -1,0 +1,31 @@
+[package]
+name = "bot-identity-github"
+description = "Built-in GitHub App OAuth binding, anti-hijack short code flow, AEAD token refresh, controlled proxy API, and Linear/Vercel/GitHub style HTML result pages"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+base64.workspace = true
+bot-core.workspace = true
+bot-rpc-schema.workspace = true
+chrono.workspace = true
+getrandom.workspace = true
+hex.workspace = true
+hmac.workspace = true
+qq-official-types.workspace = true
+reqwest.workspace = true
+ring.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+subtle.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+zeroize.workspace = true

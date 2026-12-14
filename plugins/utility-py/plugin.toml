@@ -1,0 +1,28 @@
+id = "utility-py"
+name = "Utility (Python)"
+version = "0.1.0"
+description = "Python Sidecar 示范插件：本地离线一言库、API 健康探针与双主题磨砂卡片图渲染"
+command = "python"
+args = ["main.py"]
+enabled = true
+capabilities = [
+    "qq:send_passive",
+    "media:upload",
+    "media:public_url",
+    "kv:rw",
+]
+env_allowlist = ["HX_API_BASE_URL", "HITOKOTO_DATA_DIR"]
+
+[restart]
+mode = "on_failure"
+max_retries = 10
+initial_backoff_ms = 500
+max_backoff_ms = 30000
+
+[limits]
+max_concurrent_dispatches = 16
+rpc_timeout_ms = 10000
+heartbeat_interval_ms = 15000
+heartbeat_timeout_ms = 45000
+max_kv_bytes = 4194304
+max_media_bytes = 10485760

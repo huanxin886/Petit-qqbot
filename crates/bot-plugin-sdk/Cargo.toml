@@ -1,0 +1,25 @@
+[package]
+name = "bot-plugin-sdk"
+description = "Rust Sidecar plugin SDK for Hx-qqbot over bidirectional WebSocket JSON-RPC 2.0"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bot-rpc-schema.workspace = true
+bytes.workspace = true
+futures-util.workspace = true
+qq-official-types.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-tungstenite.workspace = true
+tracing.workspace = true
+uuid.workspace = true

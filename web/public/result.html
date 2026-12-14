@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>正在核验结果 · ExampleBot</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/assets/tokens.css">
+  <link rel="stylesheet" href="/assets/base.css">
+  <link rel="stylesheet" href="/assets/extras.css">
+  <link rel="stylesheet" href="/assets/verify.css">
+  <script src="/assets/theme.js"></script>
+</head>
+<body data-page="result">
+  <div class="ambient" aria-hidden="true">
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="orb orb-c"></div>
+    <div class="noise"></div>
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-mark" data-bot-mark>Pr</span>
+      <span data-bot-name>ExampleBot</span>
+    </a>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换浅色或深色主题">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+  </header>
+
+  <main class="stage">
+    <section id="result-card" class="glass-card is-verifying" aria-live="polite">
+      <div class="glass-sheen" aria-hidden="true"></div>
+
+      <div class="verify-pane">
+        <div class="spinner-wrap" aria-hidden="true">
+          <span class="spinner-ring-pulse"></span>
+          <span class="spinner-badge">
+            <svg class="spinner-svg" viewBox="0 0 24 24">
+              <circle class="spinner-track" cx="12" cy="12" r="9"></circle>
+              <circle class="spinner-arc" cx="12" cy="12" r="9"></circle>
+            </svg>
+          </span>
+        </div>
+        <div id="verify-caption" class="verify-caption">正在核验授权票据…</div>
+        <ul id="vstep-list" class="vstep-list hidden" aria-label="校验进度"></ul>
+      </div>
+
+      <div id="result-pane" class="result-pane"></div>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    一次性回执读取后即刻失效，页面不缓存敏感数据
+  </footer>
+
+  <script src="/assets/result-views.js"></script>
+  <script src="/assets/result.js"></script>
+</body>
+</html>

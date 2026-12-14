@@ -1,0 +1,271 @@
+/* 只读 GitHub 身份与活跃度校验页专属磨砂玻璃样式（零彩色横条 / 零点阵 / 零霓虹） */
+.verify-card {
+  max-width: 448px;
+}
+
+/* 三步递进校验清单（~1.1s 类 ChatGPT 校验态） */
+.vstep-list {
+  width: 100%;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.vstep {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--glass-inner-bg);
+  border: 1px solid var(--glass-inner-border);
+  font-size: 12.5px;
+  color: var(--fg-muted);
+  opacity: 0.48;
+  transform: translateY(2px);
+  transition: opacity 220ms ease, color 220ms ease, transform 260ms var(--ease-spring), background-color 220ms ease;
+}
+
+.vstep.is-active {
+  opacity: 1;
+  color: var(--fg);
+  background: var(--glass-slot-bg);
+  transform: translateY(0);
+}
+
+.vstep.is-done {
+  opacity: 0.86;
+  color: var(--fg-secondary);
+  transform: translateY(0);
+}
+
+.vstep-ind {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--dot-neutral);
+  transition: background-color 220ms ease, transform 220ms ease;
+}
+
+.vstep.is-active .vstep-ind {
+  background: var(--fg);
+  transform: scale(1.18);
+}
+
+.vstep.is-done .vstep-ind {
+  background: var(--dot-success);
+}
+
+/* 只读隐私承诺一行胶囊 */
+.readonly-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  margin-bottom: 18px;
+  border-radius: 12px;
+  background: var(--glass-inner-bg);
+  border: 1px solid var(--glass-inner-border);
+  font-size: 12px;
+  color: var(--fg-secondary);
+}
+
+.readonly-sep {
+  opacity: 0.35;
+}
+
+/* 路径 A / 路径 B 嵌套磨砂明细卡（14px 同心内圆角） */
+.path-stack {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 16px 0 18px;
+  text-align: left;
+}
+
+.path-panel {
+  width: 100%;
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: var(--glass-inner-bg);
+  border: 1px solid var(--glass-inner-border);
+}
+
+.path-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.path-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.path-state {
+  font-size: 11.5px;
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+
+.path-panel[data-passed="true"] .path-state {
+  color: var(--dot-success);
+}
+
+.path-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--fg-secondary);
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.metric-cell {
+  padding: 8px 6px;
+  border-radius: 10px;
+  background: var(--glass-slot-bg);
+  border: 1px solid var(--glass-inner-border);
+  text-align: center;
+}
+
+.metric-val {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+
+.metric-lbl {
+  display: block;
+  margin-top: 2px;
+  font-size: 10.5px;
+  color: var(--fg-muted);
+}
+
+/* 仓库清单与外链 */
+.repo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.repo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--glass-slot-bg);
+  border: 1px solid var(--glass-inner-border);
+  font-size: 12px;
+  color: var(--fg-secondary);
+  text-decoration: none;
+  transition: background-color 150ms ease, color 150ms ease, transform 140ms var(--ease-press);
+}
+
+a.repo-row:hover {
+  color: var(--fg);
+  background: var(--glass-bg);
+}
+
+a.repo-row:active {
+  transform: scale(0.985);
+}
+
+.repo-slug {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.repo-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* 校验结果页内的用户条与紧凑短码区 */
+.viewer-pill {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 13px;
+  border-radius: 14px;
+  background: var(--glass-inner-bg);
+  border: 1px solid var(--glass-inner-border);
+}
+
+.viewer-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.viewer-login {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viewer-sub {
+  font-size: 11.5px;
+  color: var(--fg-muted);
+}
+
+.code-block-compact {
+  width: 100%;
+  margin: 2px 0 14px;
+}
+
+.code-block-label {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--fg-secondary);
+}
+
+.btn-stack {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (max-width: 480px) {
+  .verify-card { max-width: 100%; }
+  .metric-val { font-size: 14px; }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "hx-qqbot-verify-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Workers Static Assets verification frontend for Hx-qqbot",
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "test": "node --test tests/worker.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

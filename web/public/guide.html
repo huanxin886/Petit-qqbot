@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>连接 GitHub · ExampleBot</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/assets/tokens.css">
+  <link rel="stylesheet" href="/assets/base.css">
+  <link rel="stylesheet" href="/assets/extras.css">
+  <link rel="stylesheet" href="/assets/verify.css">
+  <script src="/assets/theme.js"></script>
+</head>
+<body data-page="guide">
+  <div class="ambient" aria-hidden="true">
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="orb orb-c"></div>
+    <div class="noise"></div>
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-mark" data-bot-mark>Pr</span>
+      <span data-bot-name>ExampleBot</span>
+    </a>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换浅色或深色主题">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+  </header>
+
+  <main class="stage">
+    <section class="glass-card" aria-labelledby="guide-title">
+      <div class="glass-sheen" aria-hidden="true"></div>
+      <div class="result-pane">
+        <div class="connect-pair" aria-hidden="true">
+          <span class="app-orb">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.38-2.22-.26-4.55-1.14-4.55-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.72 0 0 .84-.28 2.75 1.05A9.3 9.3 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.42.2 2.46.1 2.72.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.02 10.02 0 0 0 22 12.26C22 6.58 17.52 2 12 2z"></path>
+            </svg>
+          </span>
+          <span class="pulse-dots">
+            <span></span>
+            <span></span>
+            <span></span>
+          </span>
+          <span class="app-orb">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+          </span>
+        </div>
+
+        <h1 id="guide-title" class="title">连接你的 GitHub 账号</h1>
+        <p id="guide-subtitle" class="subtitle">即将跳转至 GitHub 官方 OAuth 授权页，完成后将账号关联到 <span data-bot-name>ExampleBot</span>。</p>
+
+        <ul id="perm-list" class="perm-list hidden" aria-label="请求的权限说明">
+          <li class="perm-item">
+            <svg class="perm-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span class="perm-text">读取基础个人资料与 UID</span>
+            <span class="perm-scope">read:user</span>
+          </li>
+          <li class="perm-item">
+            <svg class="perm-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span class="perm-text">以本人身份执行仓库指令与审批</span>
+            <span class="perm-scope">repo</span>
+          </li>
+          <li class="perm-item">
+            <svg class="perm-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span class="perm-text">支持随时在 QQ 发送 /gh unbind 撤销</span>
+            <span class="perm-scope">可撤销</span>
+          </li>
+        </ul>
+
+        <div id="guide-notice" class="notice-box hidden" role="status"></div>
+
+        <div class="btn-stack">
+          <a id="start-btn" class="btn btn-primary hidden">
+            <svg class="btn-spinner" viewBox="0 0 24 24" aria-hidden="true">
+              <circle class="spinner-track" cx="12" cy="12" r="9"></circle>
+              <circle class="spinner-arc" cx="12" cy="12" r="9"></circle>
+            </svg>
+            <span data-cta-text>继续前往 GitHub 授权</span>
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </a>
+          <a id="back-home-btn" class="btn btn-glass hidden" href="/">返回验证首页</a>
+        </div>
+
+        <p id="mode-hint" class="hint-note hidden"></p>
+
+        <div class="card-foot">
+          <span>单次会话授权</span>
+          <span id="foot-status" class="nowrap">检查中</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    仅跳转至官方 GitHub OAuth 页面，不会询问你的密码
+  </footer>
+
+  <script src="/assets/guide.js"></script>
+</body>
+</html>
