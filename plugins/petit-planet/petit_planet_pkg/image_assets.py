@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import io
+import random
 import time
 from collections import OrderedDict
 from collections.abc import Iterable
@@ -30,25 +31,34 @@ _CACHE_TTL_SECONDS = 1800.0
 _CACHE_MAX_ENTRIES = 128
 _CACHE_MAX_BYTES = 16 * 1024 * 1024  # 远程图片内存缓存硬上限 16 MiB
 
-# 常驻友邻名称（含常见简写/别名） -> 本地精修粗蜡笔小 Q 立绘文件名
+# 常驻与 1.0 友邻名称（含常见简写/异体字别名） -> 本地精修粗蜡笔主贴纸文件名
 NPC_STICKER_MAP: dict[str, str] = {
+    "蛮蛮": "npc_manman.png",
+    "多杰朗": "npc_duojielang.png",
+    "鹤玉": "npc_heyu.png",
+    "热贝尔": "npc_rebeier.png",
+    "热贝儿": "npc_rebeier.png",
     "云果": "npc_yunguo.png",
     "哈佩诺": "npc_hapeinuo.png",
     "萨飞里": "npc_safeili.png",
+    "萨菲里": "npc_safeili.png",
     "伊佐奇": "npc_yizuoki.png",
     "莫白": "npc_mobai.png",
     "幻雪": "npc_huanxue.png",
+    "绵朵莉": "npc_mianduoli.png",
     "棉朵莉": "npc_mianduoli.png",
     "棉朵": "npc_mianduoli.png",
     "格连": "npc_gelian.png",
     "缇卡": "npc_tika.png",
+    "媞卡": "npc_tika.png",
 }
+_NPC_VARIANT_SUFFIXES: tuple[str, ...] = ("_02", "_03", "_04")
 
 _remote_cache: OrderedDict[str, tuple[float, int, Any]] = OrderedDict()
 _remote_cache_bytes: int = 0
 
 
-@lru_cache(maxsize=32)
+@lru_cache(maxsize=96)
 def _load_sticker_file(filename: str) -> Any | None:
     if not HAS_PILLOW:
         return None
@@ -58,6 +68,16 @@ def _load_sticker_file(filename: str) -> Any | None:
     with contextlib.suppress(Exception), Image.open(path) as im:
         return im.convert("RGBA").copy()
     return None
+
+
+@lru_cache(maxsize=32)
+def _resolve_npc_sticker_variants(primary_filename: str) -> tuple[str, ...]:
+    """发现同一友邻的全部本地多姿态贴纸文件名（主图 + `_02`~`_04`）。"""
+    stem = Path(primary_filename).stem
+    suffix = Path(primary_filename).suffix or ".png"
+    candidates = [primary_filename, *(f"{stem}{ext}{suffix}" for ext in _NPC_VARIANT_SUFFIXES)]
+    existing = tuple(name for name in candidates if (STICKERS_DIR / name).is_file())
+    return existing or (primary_filename,)
 
 
 def is_hexia_galaxy(galaxy_name: str, galaxy_type: int | None, planet_name: str = "") -> bool:
@@ -82,18 +102,37 @@ def load_planet_sticker(
     return _load_sticker_file(fname)
 
 
-def load_npc_sticker(npc_name: str) -> Any | None:
-    """按友邻中文名加载对应的精修粗蜡笔小 Q 立绘；未收录时返回 `None` 以便回退官方头像。"""
+def _match_npc_primary_filename(npc_name: str) -> str | None:
     clean = npc_name.strip()
     if not clean:
         return None
     fname = NPC_STICKER_MAP.get(clean)
-    if fname is None:
-        for key, candidate in NPC_STICKER_MAP.items():
-            if key in clean or clean in key:
-                fname = candidate
-                break
-    return _load_sticker_file(fname) if fname else None
+    if fname is not None:
+        return fname
+    for key, candidate in NPC_STICKER_MAP.items():
+        if key in clean or clean in key:
+            return candidate
+    return None
+
+
+def list_npc_sticker_variants(npc_name: str) -> tuple[str, ...]:
+    """返回指定友邻在本地可用的全部粗蜡笔姿态贴纸文件名。"""
+    fname = _match_npc_primary_filename(npc_name)
+    if not fname:
+        return ()
+    return tuple(
+        name for name in _resolve_npc_sticker_variants(fname) if (STICKERS_DIR / name).is_file()
+    )
+
+
+def load_npc_sticker(npc_name: str, *, randomize: bool = True) -> Any | None:
+    """按友邻中文名加载精修粗蜡笔小 Q 立绘（多姿态默认随机选取）；未收录返回 `None`。"""
+    fname = _match_npc_primary_filename(npc_name)
+    if not fname:
+        return None
+    variants = _resolve_npc_sticker_variants(fname)
+    chosen = random.choice(variants) if (randomize and len(variants) > 1) else variants[0]
+    return _load_sticker_file(chosen)
 
 
 def load_mascot_sticker(kind: Literal["profile", "market"]) -> Any | None:

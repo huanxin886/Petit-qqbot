@@ -334,6 +334,7 @@ async def test_dual_galaxy_cards_stickers_and_ssrf_guard() -> None:
 
     from petit_planet_pkg.image_assets import (
         fetch_safe_images,
+        list_npc_sticker_variants,
         load_mascot_sticker,
         load_npc_sticker,
         load_planet_sticker,
@@ -345,17 +346,28 @@ async def test_dual_galaxy_cards_stickers_and_ssrf_guard() -> None:
     assert load_mascot_sticker("profile") is not None
     assert load_mascot_sticker("market") is not None
     for npc_name in (
+        "蛮蛮",
+        "多杰朗",
+        "鹤玉",
+        "热贝尔",
+        "热贝儿",
         "云果",
         "哈佩诺",
         "萨飞里",
+        "萨菲里",
         "伊佐奇",
         "莫白",
         "幻雪",
+        "绵朵莉",
         "棉朵莉",
         "格连",
         "缇卡",
+        "媞卡",
     ):
+        variants = list_npc_sticker_variants(npc_name)
+        assert len(variants) == 4, f"expected 4 sticker variants for {npc_name}, got {variants}"
         assert load_npc_sticker(npc_name) is not None, f"missing sticker for {npc_name}"
+        assert load_npc_sticker(npc_name, randomize=False) is not None
     assert load_npc_sticker("不存在的新友邻") is None
 
     # 非米游社域名头像必须被 SSRF 白名单拦截（返回空）
